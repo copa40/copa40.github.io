@@ -48,6 +48,13 @@ tr.top td:first-child{color:var(--v2);font-weight:800}
 #msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--txt);color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;display:none;z-index:9;max-width:90vw}
 #msg.err{background:var(--mal)}
 .oculto{display:none!important}
+.ayuda{background:#eef9fc;border:1px solid #bfe9f3;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:.9rem}
+.ayuda ol{margin:6px 0 0;padding-left:20px}.ayuda li{margin:3px 0}
+.vs{display:grid;grid-template-columns:1fr;gap:8px}
+.lado .n{flex:1}.gbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.gbtn .btn{padding:12px 8px;font-size:.95rem}
+.lbl{font-size:.8rem;font-weight:700;color:var(--v2);margin:8px 0 4px}
+.badge{font-size:.7rem;font-weight:800;border-radius:20px;padding:2px 8px;background:var(--oro);color:#3a2a00}
 </style>
 </head>
 <body>
@@ -56,11 +63,10 @@ tr.top td:first-child{color:var(--v2);font-weight:800}
   <div><h1>Copa 40 CVIRP</h1><p>Campeonato de Cuarenta por parejas · todo dos</p></div>
 </header>
 <div class="franja"></div>
-<nav id="tabs"><button data-t="partidos" class="on">🃏 Partidos</button><button data-t="tabla">📊 Tabla</button><button data-t="parejas">👥 Parejas</button><button data-t="admin">🔒 Admin</button></nav>
+<nav id="tabs"><button data-t="partidos" class="on">🃏 Partidas</button><button data-t="tabla">📊 Tabla</button><button data-t="admin">🔒 Admin</button></nav>
 <main>
   <section id="v-partidos"></section>
   <section id="v-tabla" class="oculto"></section>
-  <section id="v-parejas" class="oculto"></section>
   <section id="v-admin" class="oculto">
     <div id="login" class="card">
       <h2>Ingreso del administrador</h2>
@@ -70,32 +76,29 @@ tr.top td:first-child{color:var(--v2);font-weight:800}
     </div>
     <div id="panel" class="oculto">
       <div class="fila" style="justify-content:flex-end;margin-bottom:10px"><button class="btn sec chico oculto" id="bActHuella" style="flex:0 0 auto">👆 Activar huella en este teléfono</button><button class="btn sec chico oculto" id="bQuitHuella" style="flex:0 0 auto">Quitar huella</button><button class="btn sec chico" id="bSalir" style="flex:0 0 auto">Cerrar sesión</button></div>
-      <div class="card"><h2>1 · Jugadores</h2>
+      <div class="ayuda"><b>¿Cómo se usa?</b><ol>
+        <li>En <b>Nueva partida</b> elige 2 jugadores para la <b>Pareja A</b> y 2 para la <b>Pareja B</b>, y toca <b>Crear partida</b>. O toca <b>🎲 Sortear partida</b> y la app los elige (primero a los que menos han jugado).</li>
+        <li>Cuando terminen de jugar, en <b>Partidas por jugar</b> toca <b>🏆 Ganó Pareja A</b> o <b>🏆 Ganó Pareja B</b>.</li>
+        <li>La <b>Tabla</b> se actualiza sola. Cada jugador puede jugar las veces que quiera y con distintos compañeros.</li>
+        <li>¿Te equivocaste? Usa <b>Editar</b> para cambiar jugadores o <b>Cambiar ganador</b>.</li></ol></div>
+      <div class="card" id="cardNueva"><h2 id="tNueva">➕ Nueva partida</h2>
+        <div class="lbl">Pareja A</div><div class="fila"><select id="a1"></select><select id="a2"></select></div>
+        <div class="lbl">Pareja B</div><div class="fila"><select id="b1"></select><select id="b2"></select></div>
+        <div class="lbl">Tipo</div><div class="fila"><select id="tipo"><option value="normal">Partida normal</option><option value="semi">Semifinal</option><option value="final">FINAL (define al campeón)</option></select></div>
+        <div class="fila" style="margin-top:12px"><button class="btn" id="bMat">Crear partida</button><button class="btn sec" id="bSort">🎲 Sortear partida</button><button class="btn sec oculto" id="bMatX">Cancelar</button></div></div>
+      <div class="card"><h2>⏳ Partidas por jugar</h2><div id="lPend"></div></div>
+      <div class="card"><h2>✅ Partidas terminadas</h2><div id="lFin"></div></div>
+      <div class="card"><h2>👤 Jugadores</h2>
         <div class="fila"><input id="jN" maxlength="40" placeholder="Nombre del jugador"><button class="btn" id="bJug">Agregar</button><button class="btn sec oculto" id="bJugX">Cancelar</button></div>
         <div id="lJug"></div></div>
-      <div class="card"><h2>2 · Parejas</h2>
-        <div class="fila"><select id="pA"></select><select id="pB"></select><button class="btn" id="bPar">Crear pareja</button><button class="btn sec oculto" id="bParX">Cancelar</button></div>
-        <div class="fila" style="margin-top:8px"><button class="btn sec" id="bSortear">🎲 Sortear jugadores libres</button></div>
-        <div id="lPar"></div></div>
-      <div class="card"><h2>3 · Contrincantes y ganadores</h2>
-        <div class="fila"><select id="mX"></select><span style="flex:0 0 auto;font-weight:800">vs</span><select id="mY"></select><input id="mR" type="number" min="1" max="30" value="1" style="flex:0 0 80px" title="Ronda"><button class="btn" id="bMat">Crear partido</button><button class="btn sec oculto" id="bMatX">Cancelar</button></div>
-        <div class="fila" style="margin-top:8px"><button class="btn sec" id="bTodos">🔁 Todos contra todos (crea los que faltan)</button></div>
-        <p class="muted">Toca la pareja ganadora en cada partido. Tócala de nuevo para quitar el resultado.</p>
-        <div id="lMat"></div></div>
-      <div class="card"><h2>4 · Fase final</h2>
-        <p class="muted">Con todos los ganadores de grupos registrados, arma la fase final según la tabla de posiciones.</p>
-        <div class="fila"><button class="btn" id="bSemi">Semifinales (4 primeros)</button><button class="btn sec" id="bFin">Solo final (2 primeros)</button></div>
-        <div id="lFin" style="margin-top:10px"></div></div>
-      <div class="card"><h2>Reiniciar</h2>
-        <div class="fila"><button class="btn mal" id="bReMat">Borrar partidos</button><button class="btn mal" id="bReTodo">Borrar partidos y parejas</button></div>
-        <p class="muted">Los jugadores se conservan.</p></div>
+      <div class="card"><h2>Reiniciar</h2><div class="fila"><button class="btn mal" id="bRe">Borrar todas las partidas</button></div><p class="muted">Los jugadores se conservan.</p></div>
     </div>
   </section>
 </main>
 <div id="msg"></div>
 <div id="instalar" class="oculto" style="position:fixed;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px;box-shadow:0 6px 24px #0003;z-index:8;display:flex;gap:10px;align-items:center"><img src="icon-192.png" alt="" style="width:40px;height:40px;border-radius:8px"><span id="instTxt" style="flex:1;font-size:.88rem">Instala la Copa 40 en tu teléfono</span><button class="btn chico" id="bInst">Instalar</button><button class="btn sec chico" id="bInstX">✕</button></div>
 <script>
-var ST=null,TOK=null,ED={j:null,p:null,m:null};
+var ST=null,TOK=null,ED={j:null,m:null};
 try{TOK=sessionStorage.getItem('c40tok');}catch(e){}
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -109,91 +112,78 @@ function llamar(fn,args,ok){
   .catch(function(){aviso('Sin conexión. Intenta de nuevo.',true);});}
 function adm(acc,d,ok){llamar('api_admin',[TOK,acc,d||{}],ok);}
 function J(id){var j=ST.jug.filter(function(x){return x.id===id;})[0];return j?j.n:'—';}
-function PN(id){var p=ST.par.filter(function(x){return x.id===id;})[0];return p?J(p.a)+' & '+J(p.b):'Por definir';}
-function PNum(id){var i=ST.par.map(function(p){return p.id;}).indexOf(id);return i<0?'':'P'+(i+1);}
-function enPar(jid,salvo){return ST.par.some(function(p){return p.id!==salvo&&(p.a===jid||p.b===jid);});}
-/* --- pestañas --- */
+function E(arr){return arr.map(J).join(' & ');}
+var TIPO={normal:'',semi:'SEMIFINAL',final:'FINAL'};
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){
   document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
-  ['partidos','tabla','parejas','admin'].forEach(function(t){$('v-'+t).classList.toggle('oculto',t!==b.dataset.t);});};});
-/* --- vistas públicas --- */
-function matchHTML(m,admin){
-  function lado(k){var id=m[k],c=m.g?(m.g===k?'gana':'pierde'):'';
-    return '<div class="lado '+c+'"'+(admin&&id?' style="cursor:pointer" data-gan="'+m.id+'" data-k="'+k+'"':'')+'><span class="tag">'+esc(PNum(id))+'</span>'+esc(PN(id))+'</div>';}
-  var tit=m.f==='grupos'?'Ronda '+m.r:m.t;
-  return '<div class="match"><div class="muted" style="display:flex;gap:6px;align-items:center"><b style="flex:1">'+esc(tit)+'</b>'+
-   (admin&&m.f==='grupos'?'<button class="btn sec chico" data-med="'+m.id+'">Editar</button>':'')+
-   (admin?'<button class="btn mal chico" data-mdel="'+m.id+'">Borrar</button>':'')+'</div>'+lado('x')+lado('y')+'</div>';}
+  ['partidos','tabla','admin'].forEach(function(t){$('v-'+t).classList.toggle('oculto',t!==b.dataset.t);});};});
+function num(m){return ST.mat.indexOf(m)+1;}
+function partidaHTML(m,admin){
+  function lado(k){var c=m.g?(m.g===k?'gana':'pierde'):'';return '<div class="lado '+c+'"><span class="tag">'+(k==='a'?'A':'B')+'</span><span class="n">'+esc(E(m[k]))+'</span></div>';}
+  var h='<div class="match"><div class="muted" style="display:flex;gap:6px;align-items:center"><b style="flex:1">Partida '+num(m)+(TIPO[m.t]?' <span class="badge">'+TIPO[m.t]+'</span>':'')+'</b>'+
+   (admin?'<button class="btn sec chico" data-med="'+m.id+'">Editar</button><button class="btn mal chico" data-mdel="'+m.id+'">Borrar</button>':'')+'</div>'+lado('a')+lado('b');
+  if(admin){ if(!m.g)h+='<div class="gbtn"><button class="btn ok" data-gan="'+m.id+'" data-k="a">🏆 Ganó Pareja A</button><button class="btn ok" data-gan="'+m.id+'" data-k="b">🏆 Ganó Pareja B</button></div>';
+    else h+='<div class="gbtn"><button class="btn sec" data-gan="'+m.id+'" data-k="'+(m.g==='a'?'b':'a')+'">🔄 Cambiar ganador</button><button class="btn sec" data-gan="'+m.id+'" data-k="">↩️ Quitar resultado</button></div>'; }
+  return h+'</div>';}
 function pintar(){
   if(!ST)return;
-  var gr=ST.mat.filter(function(m){return m.f==='grupos';}).sort(function(a,b){return a.r-b.r||a.id-b.id;});
-  var fi=ST.mat.filter(function(m){return m.f!=='grupos';});
+  var pend=ST.mat.filter(function(m){return !m.g;}),fin=ST.mat.filter(function(m){return m.g;}).reverse();
   var h='';
-  if(ST.campeon)h+='<div class="campeon">🏆 Campeones de la Copa 40<b>'+esc(PN(ST.campeon))+'</b></div>';
-  if(fi.length)h+='<div class="card"><h2>Fase final</h2>'+fi.map(function(m){return matchHTML(m,false);}).join('')+'</div>';
-  if(gr.length){var r=null;h+='<div class="card"><h2>Partidos</h2>';gr.forEach(function(m){if(m.r!==r){r=m.r;}h+=matchHTML(m,false);});h+='</div>';}
-  if(!gr.length&&!fi.length)h+='<div class="card muted">Aún no hay partidos. El administrador los arma desde la pestaña Admin.</div>';
+  if(ST.campeon)h+='<div class="campeon">🏆 Campeones de la Copa 40<b>'+esc(E(ST.campeon))+'</b></div>';
+  if(pend.length)h+='<div class="card"><h2>⏳ Por jugar</h2>'+pend.map(function(m){return partidaHTML(m,false);}).join('')+'</div>';
+  if(fin.length)h+='<div class="card"><h2>✅ Resultados</h2>'+fin.map(function(m){return partidaHTML(m,false);}).join('')+'</div>';
+  if(!ST.mat.length)h+='<div class="card muted">Aún no hay partidas. El administrador las crea desde la pestaña Admin.</div>';
   $('v-partidos').innerHTML=h;
-  var t=ST.tabla||[];
-  $('v-tabla').innerHTML='<div class="card"><h2>Tabla de clasificación</h2>'+(t.length?'<table><thead><tr><th>#</th><th>Pareja</th><th>PJ</th><th>PG</th><th>PP</th><th>Pts</th></tr></thead><tbody>'+
-    t.map(function(x,i){return '<tr class="'+(i<4?'top':'')+'"><td>'+(i+1)+'</td><td><span class="tag">'+esc(PNum(x.id))+'</span> '+esc(PN(x.id))+'</td><td>'+x.pj+'</td><td>'+x.pg+'</td><td>'+x.pp+'</td><td><b>'+x.pts+'</b></td></tr>';}).join('')+
-    '</tbody></table><p class="muted">Partido ganado = 2 puntos. Desempate: ganados, perdidos y resultado entre ellos.</p>':'<p class="muted">Sin parejas todavía.</p>')+'</div>';
-  var libres=ST.jug.filter(function(j){return !enPar(j.id);});
-  $('v-parejas').innerHTML='<div class="card"><h2>Parejas ('+ST.par.length+')</h2>'+(ST.par.length?ST.par.map(function(p){return '<div class="item"><span class="tag">'+esc(PNum(p.id))+'</span><span class="t">'+esc(J(p.a))+' & '+esc(J(p.b))+'</span></div>';}).join(''):'<p class="muted">Aún no hay parejas.</p>')+
-    (libres.length?'<h3>Sin pareja</h3><p class="muted">'+libres.map(function(j){return esc(j.n);}).join(' · ')+'</p>':'')+'</div>';
+  var t=ST.tabla||[],d=ST.duos||[];
+  $('v-tabla').innerHTML=(ST.campeon?'<div class="campeon">🏆 Campeones<b>'+esc(E(ST.campeon))+'</b></div>':'')+
+   '<div class="card"><h2>Tabla de clasificación</h2>'+(t.length?'<table><thead><tr><th>#</th><th>Jugador</th><th>PJ</th><th>PG</th><th>PP</th><th>Pts</th></tr></thead><tbody>'+
+    t.map(function(x,i){return '<tr class="'+(i<4&&x.pts?'top':'')+'"><td>'+(i+1)+'</td><td>'+esc(J(x.id))+'</td><td>'+x.pj+'</td><td>'+x.pg+'</td><td>'+x.pp+'</td><td><b>'+x.pts+'</b></td></tr>';}).join('')+
+    '</tbody></table><p class="muted">Cada partida ganada = 2 puntos para cada jugador de la pareja ganadora. PJ jugadas · PG ganadas · PP perdidas.</p>':'<p class="muted">Sin jugadores.</p>')+'</div>'+
+   (d.length?'<div class="card"><h2>🤝 Mejores parejas</h2>'+d.map(function(x){return '<div class="item"><span class="t">'+esc(E(x.j))+'</span><span class="muted">'+x.pg+' de '+x.pj+' ganadas</span></div>';}).join('')+'</div>':'');
   if(TOK)pintarAdmin();
 }
-/* --- administrador --- */
-function opts(list,sel,ph){return '<option value="">'+ph+'</option>'+list.map(function(o){return '<option value="'+o.v+'"'+(o.v===sel?' selected':'')+'>'+esc(o.t)+'</option>';}).join('');}
+function opts(sel,ph){return '<option value="">'+ph+'</option>'+ST.jug.slice().sort(function(a,b){return a.n.localeCompare(b.n);}).map(function(j){return '<option value="'+j.id+'"'+(j.id===sel?' selected':'')+'>'+esc(j.n)+'</option>';}).join('');}
 function pintarAdmin(){
-  $('lJug').innerHTML=ST.jug.map(function(j){var p=enPar(j.id);return '<div class="item"><span class="t">'+esc(j.n)+(p?'':' <span class="muted">· libre</span>')+'</span><button class="btn sec chico" data-jed="'+j.id+'">Editar</button><button class="btn mal chico" data-jdel="'+j.id+'">Borrar</button></div>';}).join('')||'<p class="muted">Sin jugadores.</p>';
-  var pe=ED.p?ST.par.filter(function(p){return p.id===ED.p;})[0]:null;
-  var disp=ST.jug.filter(function(j){return !enPar(j.id,ED.p);}).map(function(j){return{v:j.id,t:j.n};});
-  $('pA').innerHTML=opts(disp,pe?pe.a:null,'Jugador 1');$('pB').innerHTML=opts(disp,pe?pe.b:null,'Jugador 2');
-  $('lPar').innerHTML=ST.par.map(function(p){return '<div class="item"><span class="tag">'+esc(PNum(p.id))+'</span><span class="t">'+esc(J(p.a))+' & '+esc(J(p.b))+'</span><button class="btn sec chico" data-ped="'+p.id+'">Editar</button><button class="btn mal chico" data-pdel="'+p.id+'">Borrar</button></div>';}).join('')||'<p class="muted">Sin parejas.</p>';
   var me=ED.m?ST.mat.filter(function(m){return m.id===ED.m;})[0]:null;
-  var po=ST.par.map(function(p){return{v:p.id,t:PNum(p.id)+' · '+J(p.a)+' & '+J(p.b)};});
-  $('mX').innerHTML=opts(po,me?me.x:null,'Pareja A');$('mY').innerHTML=opts(po,me?me.y:null,'Pareja B');
-  if(me)$('mR').value=me.r;
-  var gr=ST.mat.filter(function(m){return m.f==='grupos';}).sort(function(a,b){return a.r-b.r||a.id-b.id;});
-  $('lMat').innerHTML=gr.map(function(m){return matchHTML(m,true);}).join('')||'<p class="muted">Sin partidos.</p>';
-  $('lFin').innerHTML=ST.mat.filter(function(m){return m.f!=='grupos';}).map(function(m){return matchHTML(m,true);}).join('');
+  var keep={a1:+$('a1').value||null,a2:+$('a2').value||null,b1:+$('b1').value||null,b2:+$('b2').value||null};
+  if(me)keep={a1:me.a[0],a2:me.a[1],b1:me.b[0],b2:me.b[1]};
+  $('a1').innerHTML=opts(keep.a1,'Jugador 1');$('a2').innerHTML=opts(keep.a2,'Jugador 2');$('b1').innerHTML=opts(keep.b1,'Jugador 1');$('b2').innerHTML=opts(keep.b2,'Jugador 2');
+  if(me)$('tipo').value=me.t;
+  $('tNueva').textContent=me?'✏️ Editando partida '+num(me):'➕ Nueva partida';
+  $('bMat').textContent=me?'Guardar cambios':'Crear partida';$('bMatX').classList.toggle('oculto',!me);$('bSort').classList.toggle('oculto',!!me);
+  var pend=ST.mat.filter(function(m){return !m.g;}),fin=ST.mat.filter(function(m){return m.g;}).reverse();
+  $('lPend').innerHTML=pend.map(function(m){return partidaHTML(m,true);}).join('')||'<p class="muted">No hay partidas pendientes. Crea una arriba.</p>';
+  $('lFin').innerHTML=fin.map(function(m){return partidaHTML(m,true);}).join('')||'<p class="muted">Todavía no hay resultados.</p>';
+  var pj={};(ST.tabla||[]).forEach(function(x){pj[x.id]=x.pj;});
+  $('lJug').innerHTML=ST.jug.map(function(j){return '<div class="item"><span class="t">'+esc(j.n)+' <span class="muted">· '+(pj[j.id]||0)+' jugadas</span></span><button class="btn sec chico" data-jed="'+j.id+'">Editar</button><button class="btn mal chico" data-jdel="'+j.id+'">Borrar</button></div>';}).join('')||'<p class="muted">Sin jugadores.</p>';
   $('bJug').textContent=ED.j?'Guardar':'Agregar';$('bJugX').classList.toggle('oculto',!ED.j);
-  $('bPar').textContent=ED.p?'Guardar pareja':'Crear pareja';$('bParX').classList.toggle('oculto',!ED.p);
-  $('bMat').textContent=ED.m?'Guardar partido':'Crear partido';$('bMatX').classList.toggle('oculto',!ED.m);
 }
+function limpiarForm(){ED.m=null;['a1','a2','b1','b2'].forEach(function(i){$(i).value='';});$('tipo').value='normal';}
 function mostrarPanel(){huellaUI();$('login').classList.toggle('oculto',!!TOK);$('panel').classList.toggle('oculto',!TOK);pintar();}
 function salir(local){if(!local&&TOK)llamar('api_salir',[TOK]);TOK=null;try{sessionStorage.removeItem('c40tok');}catch(e){}mostrarPanel();}
 $('bLogin').onclick=function(){var p=$('pin').value.trim();if(!/^\d{4,6}$/.test(p))return aviso('El PIN tiene de 4 a 6 números.',true);
   llamar('api_login',[p],function(x){TOK=x.token;try{sessionStorage.setItem('c40tok',TOK);}catch(e){}$('pin').value='';mostrarPanel();aviso('Bienvenido, administrador');});};
 $('pin').onkeydown=function(e){if(e.key==='Enter')$('bLogin').click();};
 $('bSalir').onclick=function(){salir();};
-$('bJug').onclick=function(){var n=$('jN').value.trim();if(n.length<2)return aviso('Escribe el nombre.',true);
-  adm(ED.j?'jugEditar':'jugNuevo',{id:ED.j,n:n},function(){aviso(ED.j?'Jugador actualizado':'Jugador agregado');ED.j=null;$('jN').value='';pintar();});};
+$('bMat').onclick=function(){var d={a1:+$('a1').value,a2:+$('a2').value,b1:+$('b1').value,b2:+$('b2').value,t:$('tipo').value};
+  if(!d.a1||!d.a2||!d.b1||!d.b2)return aviso('Elige 2 jugadores en cada pareja.',true);
+  var ids=[d.a1,d.a2,d.b1,d.b2];if(ids.some(function(x,i){return ids.indexOf(x)!==i;}))return aviso('Un jugador no puede estar dos veces en la misma partida.',true);
+  var ed=ED.m;if(ed)d.id=ed;
+  adm(ed?'matEditar':'matNuevo',d,function(){aviso(ed?'Partida actualizada':'Partida creada');limpiarForm();pintar();});};
+$('bSort').onclick=function(){adm('matSortear',{t:$('tipo').value},function(){aviso('Partida sorteada');limpiarForm();pintar();});};
+$('bMatX').onclick=function(){limpiarForm();pintar();};
+$('bJug').onclick=function(){var n=$('jN').value.trim();if(n.length<2)return aviso('Escribe el nombre.',true);var ed=ED.j;
+  adm(ed?'jugEditar':'jugNuevo',{id:ed,n:n},function(){aviso(ed?'Jugador actualizado':'Jugador agregado');ED.j=null;$('jN').value='';pintar();});};
 $('jN').onkeydown=function(e){if(e.key==='Enter')$('bJug').click();};
 $('bJugX').onclick=function(){ED.j=null;$('jN').value='';pintar();};
-$('bPar').onclick=function(){var a=+$('pA').value,b=+$('pB').value;if(!a||!b)return aviso('Elige los dos jugadores.',true);
-  adm(ED.p?'parEditar':'parNueva',{id:ED.p,a:a,b:b},function(){aviso(ED.p?'Pareja actualizada':'Pareja creada');ED.p=null;pintar();});};
-$('bParX').onclick=function(){ED.p=null;pintar();};
-$('bSortear').onclick=function(){adm('parSortear',{},function(){aviso('Parejas sorteadas');});};
-$('bMat').onclick=function(){var x=+$('mX').value,y=+$('mY').value;if(!x||!y)return aviso('Elige las dos parejas.',true);
-  adm(ED.m?'matEditar':'matNuevo',{id:ED.m,x:x,y:y,r:+$('mR').value||1},function(){aviso(ED.m?'Partido actualizado':'Partido creado');ED.m=null;pintar();});};
-$('bMatX').onclick=function(){ED.m=null;pintar();};
-$('bTodos').onclick=function(){adm('matTodos',{},function(){aviso('Cruces creados');});};
-$('bSemi').onclick=function(){adm('armarFinal',{q:4},function(){aviso('Semifinales armadas');});};
-$('bFin').onclick=function(){adm('armarFinal',{q:2},function(){aviso('Final armada');});};
-$('bReMat').onclick=function(){if(prompt('Se borrarán todos los partidos y resultados. Escribe REINICIAR para confirmar:')==='REINICIAR')adm('reiniciar',{confirmar:'REINICIAR'},function(){aviso('Partidos borrados');});};
-$('bReTodo').onclick=function(){if(prompt('Se borrarán partidos y parejas. Escribe REINICIAR para confirmar:')==='REINICIAR')adm('reiniciar',{confirmar:'REINICIAR',todo:true},function(){aviso('Reiniciado');});};
-$('panel').addEventListener('click',function(e){var b=e.target.closest('[data-jed],[data-jdel],[data-ped],[data-pdel],[data-med],[data-mdel],[data-gan]');if(!b)return;var d=b.dataset;
+$('bRe').onclick=function(){if(prompt('Se borrarán todas las partidas y resultados. Escribe REINICIAR para confirmar:')==='REINICIAR')adm('reiniciar',{confirmar:'REINICIAR'},function(){aviso('Partidas borradas');});};
+$('panel').addEventListener('click',function(e){var b=e.target.closest('[data-jed],[data-jdel],[data-med],[data-mdel],[data-gan]');if(!b)return;var d=b.dataset;
   if(d.jed){ED.j=+d.jed;$('jN').value=J(ED.j);$('jN').focus();pintar();}
   else if(d.jdel){if(confirm('¿Borrar a '+J(+d.jdel)+'?'))adm('jugBorrar',{id:+d.jdel},function(){aviso('Jugador borrado');});}
-  else if(d.ped){ED.p=+d.ped;pintar();$('pA').scrollIntoView({block:'center'});}
-  else if(d.pdel){if(confirm('¿Borrar la pareja '+PN(+d.pdel)+'? También se borran sus partidos sin resultado.'))adm('parBorrar',{id:+d.pdel},function(){aviso('Pareja borrada');});}
-  else if(d.med){ED.m=+d.med;pintar();$('mX').scrollIntoView({block:'center'});}
-  else if(d.mdel){if(confirm('¿Borrar este partido?'))adm('matBorrar',{id:+d.mdel},function(){aviso('Partido borrado');});}
-  else if(d.gan){var m=ST.mat.filter(function(q){return q.id===+d.gan;})[0];adm('ganador',{id:m.id,g:m.g===d.k?null:d.k},function(){aviso(m.g===d.k?'Resultado quitado':'Ganador registrado');});}
+  else if(d.med){ED.m=+d.med;pintar();$('cardNueva').scrollIntoView({behavior:'smooth'});}
+  else if(d.mdel){if(confirm('¿Borrar esta partida?'))adm('matBorrar',{id:+d.mdel},function(){aviso('Partida borrada');});}
+  else if('gan' in d){var g=d.k||null;adm('ganador',{id:+d.gan,g:g},function(){aviso(g?'Ganador registrado ✔':'Resultado quitado');});}
 });
-
 /* ---------- huella / Face ID (WebAuthn) ---------- */
 function b64u(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function deb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
