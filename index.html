@@ -55,6 +55,18 @@ tr.top td:first-child{color:var(--v2);font-weight:800}
 .gbtn .btn{padding:12px 8px;font-size:.95rem}
 .lbl{font-size:.8rem;font-weight:700;color:var(--v2);margin:8px 0 4px}
 .badge{font-size:.7rem;font-weight:800;border-radius:20px;padding:2px 8px;background:var(--oro);color:#3a2a00}
+.barras{display:grid;gap:8px}.bar{display:grid;grid-template-columns:26px 1fr 40px;align-items:center;gap:8px;font-size:.85rem}
+.bar .pos{font-weight:800;color:var(--v2);text-align:center}.bar .pista{background:#ece9fb;border-radius:8px;height:30px;position:relative;overflow:hidden}
+.bar .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--cy),var(--v2) 60%,var(--mag));transition:width .6s}
+.bar.oro .fill{background:linear-gradient(90deg,#f7d046,var(--oro))}.bar .nom{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-weight:700;color:#fff;text-shadow:0 1px 2px #0006;white-space:nowrap}
+.bar .pts{font-weight:800;text-align:right}
+.cuadro{display:grid;grid-template-columns:1fr 26px 1fr 26px .9fr;align-items:center;gap:0}
+.cuadro .col{display:grid;gap:18px}.cm{border:2px solid var(--borde);border-radius:12px;background:#fff;padding:6px 8px;font-size:.78rem}
+.cm .eq{padding:4px 6px;border-radius:6px}.cm .eq.w{background:#e6fbf0;font-weight:800}.cm .eq.l{opacity:.5;text-decoration:line-through}
+.cm .tt{font-size:.65rem;font-weight:800;color:var(--v2);text-transform:uppercase;margin-bottom:2px}
+.cm.fin{border-color:var(--oro);box-shadow:0 0 0 3px #f2b70533}.lin{height:2px;background:var(--v2);opacity:.5}
+.copa{text-align:center;font-size:.8rem;font-weight:800;color:var(--v1)}.copa .ic{font-size:2rem;display:block}
+.vacio{color:var(--gris);font-style:italic}
 </style>
 </head>
 <body>
@@ -125,6 +137,18 @@ function partidaHTML(m,admin){
   if(admin){ if(!m.g)h+='<div class="gbtn"><button class="btn ok" data-gan="'+m.id+'" data-k="a">🏆 Ganó Pareja A</button><button class="btn ok" data-gan="'+m.id+'" data-k="b">🏆 Ganó Pareja B</button></div>';
     else h+='<div class="gbtn"><button class="btn sec" data-gan="'+m.id+'" data-k="'+(m.g==='a'?'b':'a')+'">🔄 Cambiar ganador</button><button class="btn sec" data-gan="'+m.id+'" data-k="">↩️ Quitar resultado</button></div>'; }
   return h+'</div>';}
+function grafico(){var t=(ST.tabla||[]).filter(function(x){return x.pj>0;}).slice(0,8);
+  if(!t.length)return '<div class="card"><h2>📈 Los que más puntos tienen</h2><p class="muted">El gráfico aparece cuando haya partidas con ganador.</p></div>';
+  var mx=Math.max.apply(null,t.map(function(x){return x.pts;}))||1;
+  return '<div class="card"><h2>📈 Los que más puntos tienen</h2><div class="barras">'+t.map(function(x,i){var w=Math.max(8,Math.round(x.pts/mx*100));
+    return '<div class="bar'+(i===0&&x.pts?' oro':'')+'"><span class="pos">'+(i===0&&x.pts?'🥇':i===1&&x.pts?'🥈':i===2&&x.pts?'🥉':(i+1))+'</span><div class="pista"><div class="fill" style="width:'+w+'%"></div><span class="nom">'+esc(J(x.id))+'</span></div><span class="pts">'+x.pts+'</span></div>';}).join('')+'</div></div>';}
+function cm(m,tit,fin){if(!m)return '<div class="cm'+(fin?' fin':'')+'"><div class="tt">'+tit+'</div><div class="eq vacio">Por definir</div><div class="eq vacio">Por definir</div></div>';
+  function eq(k){return '<div class="eq'+(m.g?(m.g===k?' w':' l'):'')+'">'+esc(E(m[k]))+(m.g===k?' 🏆':'')+'</div>';}
+  return '<div class="cm'+(fin?' fin':'')+'"><div class="tt">'+tit+'</div>'+eq('a')+eq('b')+'</div>';}
+function cuadro(){var se=ST.mat.filter(function(m){return m.t==='semi';}).slice(-2),fi=ST.mat.filter(function(m){return m.t==='final';}).slice(-1)[0];
+  if(!se.length&&!fi)return '<div class="card"><h2>🏟️ Fase final</h2><p class="muted">El cuadro se llena cuando el administrador crea partidas marcadas como <b>Semifinal</b> o <b>FINAL</b>.</p></div>';
+  return '<div class="card"><h2>🏟️ Fase final</h2><div class="cuadro"><div class="col">'+cm(se[0],'Semifinal 1')+cm(se[1],'Semifinal 2')+'</div><div class="lin"></div>'+
+    cm(fi,'Final',true)+'<div class="lin"></div><div class="copa"><span class="ic">🏆</span>'+(ST.campeon?esc(E(ST.campeon)):'<span class="vacio">Campeón</span>')+'</div></div></div>';}
 function pintar(){
   if(!ST)return;
   var pend=ST.mat.filter(function(m){return !m.g;}),fin=ST.mat.filter(function(m){return m.g;}).reverse();
@@ -135,7 +159,7 @@ function pintar(){
   if(!ST.mat.length)h+='<div class="card muted">Aún no hay partidas. El administrador las crea desde la pestaña Admin.</div>';
   $('v-partidos').innerHTML=h;
   var t=ST.tabla||[],d=ST.duos||[];
-  $('v-tabla').innerHTML=(ST.campeon?'<div class="campeon">🏆 Campeones<b>'+esc(E(ST.campeon))+'</b></div>':'')+
+  $('v-tabla').innerHTML=(ST.campeon?'<div class="campeon">🏆 Campeones<b>'+esc(E(ST.campeon))+'</b></div>':'')+grafico()+cuadro()+
    '<div class="card"><h2>Tabla de clasificación</h2>'+(t.length?'<table><thead><tr><th>#</th><th>Jugador</th><th>PJ</th><th>PG</th><th>PP</th><th>Pts</th></tr></thead><tbody>'+
     t.map(function(x,i){return '<tr class="'+(i<4&&x.pts?'top':'')+'"><td>'+(i+1)+'</td><td>'+esc(J(x.id))+'</td><td>'+x.pj+'</td><td>'+x.pg+'</td><td>'+x.pp+'</td><td><b>'+x.pts+'</b></td></tr>';}).join('')+
     '</tbody></table><p class="muted">Cada partida ganada = 2 puntos para cada jugador de la pareja ganadora. PJ jugadas · PG ganadas · PP perdidas.</p>':'<p class="muted">Sin jugadores.</p>')+'</div>'+
